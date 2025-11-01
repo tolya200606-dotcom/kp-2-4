@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <title>Chat</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/alpinejs" defer></script>
+</head>
+
+<body class="bg-gray-100 flex items-center justify-center h-screen">
+
+<div x-data="chatApp()" class="bg-white p-6 rounded shadow-md w-96">
+
+  <!-- ФОРМА ЛОГІНУ -->
+  <template x-if="!accessToken">
+    <div>
+      <h2 class="text-xl font-bold mb-4">Login</h2>
+
+      <input x-model="username" placeholder="Username"
+             class="border p-2 w-full mb-2 rounded"/>
+
+      <input x-model="password" type="password" placeholder="Password"
+             class="border p-2 w-full mb-2 rounded"/>
+
+      <button @click="login()"
+              class="bg-blue-500 text-white p-2 w-full rounded">
+        Login
+      </button>
+
+      <p x-text="error" class="text-red-500 mt-2"></p>
+    </div>
+  </template>
+
+  <!-- ПАНЕЛЬ ПІСЛЯ АВТОРИЗАЦІЇ -->
+  <template x-if="accessToken">
+    <div>
+
+      <h1 class="text-lg font-bold mb-4">
+        Ви успішно авторизувались. Ваша панель керування
+      </h1>
+
+      <!-- Розширена область -->
+      <div class="flex flex-col h-[550px]">
+
+        <!-- User ID -->
+        <div class="mb-2 p-2 bg-gray-200 rounded text-sm break-words">
+          <span class="font-bold">Your Matrix ID:</span>
+          <span x-text="userId ? userId : 'Loading...'"></span>
+        </div>
+
+        <!-- Резюме -->
+        <div class="p-3 border rounded bg-gray-50 mt-3">
+          <h2 class="font-bold text-md mb-2">Резюме</h2>
+
+          <p><span class="font-bold">Ім’я:</span> Сергій</p>
+          <p><span class="font-bold">Спеціальність:</span> Web Developer / PWA</p>
+          <p><span class="font-bold">Email:</span> your_email@example.com</p>
+
+          <p class="mt-2 text-sm">
+            Досвід роботи з JavaScript, TailwindCSS, Alpine.js та API.
+            Вмію створювати легкі та швидкі PWA-додатки.
+          </p>
+        </div>
+
+      </div>
+
+    </div>
+  </template>
+
+</div>
+
+<!-- ЛОГІКА АВТОРИЗАЦІЇ -->
+<script>
+function chatApp() {
+  return {
+    username: '',
+    password: '',
+    accessToken: '',
+    userId: '',
+    error: '',
+
+    async login() {
+      this.error = '';
+
+      if (!this.username || !this.password) {
+        this.error = "Будь ласка, введіть логін та пароль.";
+        return;
+      }
+
+      try {
+        const res = await fetch('https://matrix.org/_matrix/client/r0/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            type: 'm.login.password',
+            user: this.username,
+            password: this.password
+          })
+        });
+
+        const data = await res.json();
+
+        if (data.access_token) {
+          this.accessToken = data.access_token;
+          this.userId = data.user_id;
+        } else {
+          this.error = "Невірний логін або пароль.";
+        }
+
+      } catch (e) {
+        console.error(e);
+        this.error = "Помилка під час з'єднання з сервером.";
+      }
+    }
+  }
+}
+</script>
+
+</body>
+</html>
